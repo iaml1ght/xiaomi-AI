@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyperpulse"
+version = "0.1.0"
+description = "Zero-Root HyperOS Survival Kit: 5-Layer Notification Doctor, CN Privacy/Trigger Controls, Instant Screen Translator & Self-Healing Mobile AI Agent."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "requests>=2.31.0",
+    "pillow>=10.0.0",
+    "pytesseract>=0.3.10",
+]
+
+[project.scripts]
+hyperpulse = "hyperpulse.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["hyperpulse*"]
+
+[tool.setuptools.package-data]
+hyperpulse = ["static/*.html"]

@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HyperPulse — Zero-Root HyperOS Survival Kit</title>
+  <style>
+    :root {
+      --bg: #040711;
+      --surface: rgba(15, 23, 42, 0.56);
+      --card: rgba(18, 28, 48, 0.54);
+      --border: rgba(148, 163, 184, 0.22);
+      --rim: rgba(255, 255, 255, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 25%, rgba(129, 140, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(20, 184, 166, 0.14), transparent 45%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text); line-height: 1.5; min-height: 100vh;
+    }
+    header, nav {
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      padding: 16px 24px; gap: 12px; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 10px; letter-spacing: -0.02em; }
+    .badge {
+      font-size: 0.75rem; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12); color: #7dd3fc;
+      border: 1px solid rgba(125, 211, 252, 0.3);
+      box-shadow: inset 0 1px 0 var(--rim);
+    }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 24px; }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.04); color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 15px; border-radius: 999px; cursor: pointer; font-weight: 600;
+      transition: all 0.2s ease; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.92), rgba(14, 165, 233, 0.85));
+      color: #061423; border-color: rgba(186, 230, 253, 0.7);
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255,255,255,0.55);
+    }
+    main { max-width: 1180px; margin: 22px auto; padding: 0 20px 60px; }
+    .panel { display: none; animation: fadeIn 0.22s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .card {
+      background: linear-gradient(160deg, rgba(24, 36, 62, 0.62), rgba(11, 17, 30, 0.56));
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
+      border: 1px solid var(--border);
+      border-radius: 20px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45), inset 0 1px 0 var(--rim);
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    button.primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.95), rgba(2, 132, 199, 0.9));
+      color: #06121f; border: 1px solid rgba(186, 230, 253, 0.65); padding: 9px 16px;
+      border-radius: 12px; font-weight: 700; cursor: pointer;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255,255,255,0.5);
+      transition: transform 0.15s ease;
+    }
+    button.primary:hover { transform: translateY(-1px); }
+    button.secondary {
+      background: rgba(30, 41, 59, 0.55); color: var(--text);
+      border: 1px solid var(--border); padding: 8px 14px; border-radius: 12px; font-weight: 600; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    button.danger {
+      background: rgba(239,68,68,.18); color: #fecaca;
+      border: 1px solid rgba(252,165,165,.4); padding: 8px 14px; border-radius: 12px; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .pill { font-size: 0.75rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.15); }
+    .GREEN { background: rgba(34,197,94,.20); color: #86efac; }
+    .YELLOW { background: rgba(245,158,11,.20); color: #fcd34d; }
+    .RED { background: rgba(239,68,68,.20); color: #fca5a5; }
+    .NOT_INSTALLED { background: rgba(148,163,184,.15); color: var(--muted); }
+    input, select, textarea {
+      background: rgba(10, 16, 30, 0.65); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px; width: 100%; font-family: inherit;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .screen-stage { position: relative; display: inline-block; max-width: 380px; border: 1px solid var(--border); border-radius: 18px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+    .screen-stage img { display: block; width: 100%; height: auto; }
+    .ov-box {
+      position: absolute; background: rgba(11, 15, 23, 0.76); backdrop-filter: blur(8px);
+      color: #f8fafc; border: 1px solid rgba(125, 211, 252, 0.6); font-size: 11px; padding: 1px 4px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 5px;
+    }
+    pre { background: rgba(8, 13, 24, 0.72); backdrop-filter: blur(12px); padding: 12px; border-radius: 14px; overflow-x: auto; font-size: 12px; border: 1px solid var(--border); }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      ⚡ HyperPulse <span class="badge">Zero-Root · Bank & VNeID Safe</span>
+    </div>
+    <div class="row">
+      <span id="deviceBadge" class="badge">Checking ADB...</span>
+      <button class="secondary" onclick="toggleLang()" id="langBtn">EN / VI</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab-btn active" onclick="showTab('doctor', this)" data-vi="1. Trị trễ thông báo" data-en="1. Notification Doctor">1. Trị trễ thông báo</button>
+    <button class="tab-btn" onclick="showTab('controls', this)" data-vi="2. Điều khiển & Quyền riêng tư" data-en="2. HyperOS Controls & Privacy">2. Điều khiển & Quyền riêng tư</button>
+    <button class="tab-btn" onclick="showTab('translator', this)" data-vi="3. Dịch màn hình tức thì" data-en="3. Instant Screen Translator">3. Dịch màn hình tức thì</button>
+    <button class="tab-btn" onclick="showTab('agent', this)" data-vi="4. AI Agent (0-Token Replay)" data-en="4. AI Agent (0-Token Replay)">4. AI Agent (0-Token Replay)</button>
+    <button class="tab-btn" onclick="showTab('island', this)" data-vi="5. Dynamic Island AI" data-en="5. Dynamic Island AI">5. Dynamic Island AI</button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: NOTIFICATION DOCTOR -->
+    <section id="tab-doctor" class="panel active">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 style="margin:0 0 4px;" data-vi="HyperOS 5-Layer Notification Doctor" data-en="HyperOS 5-Layer Notification Doctor">HyperOS 5-Layer Notification Doctor</h2>
+            <p class="muted" style="margin:0;" data-vi="Quét Greezer/Millet, AutoStart (10008), PowerKeeper, Standby Bucket, Doze và nhịp FCM." data-en="Inspects Greezer/Millet, AutoStart (10008), PowerKeeper, Standby Bucket, Doze & FCM heartbeat.">
+              Quét Greezer/Millet, AutoStart (10008), PowerKeeper, Standby Bucket, Doze và nhịp FCM.
+            </p>
+          </div>
+          <div class="row">
+            <button class="secondary" onclick="loadDoctor()">🔄 Scan</button>
+            <button class="secondary" onclick="sendHeartbeat()">💓 FCM Heartbeat</button>
+            <button class="secondary" onclick="openAutostart()">⚙️ AutoStart UI</button>
+            <button class="primary" onclick="fixAllRed()">⚡ Fix All Red/Yellow</button>
+          </div>
+        </div>
+        <div id="fcmSummary" class="muted" style="margin-top:10px;"></div>
+      </div>
+      <div id="doctorGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 2: HYPEROS CONTROLS & PRIVACY -->
+    <section id="tab-controls" class="panel">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;">
+          <div>
+            <h2 style="margin:0 0 4px;">HyperOS CN Control & AI Privacy Guard</h2>
+            <p class="muted" style="margin:0;">Tắt trigger bấm nhầm XiaoAI & khóa quyền đọc ngầm của <code>com.xiaomi.aicr</code> / <code>com.miui.voiceassist</code> (tự snapshot trước khi sửa).</p>
+          </div>
+          <button class="secondary" onclick="loadControls()">🔄 Refresh</button>
+        </div>
+      </div>
+      <h3>Trigger XiaoAI / Nút nguồn & Cử chỉ</h3>
+      <div id="knobsGrid" class="grid"></div>
+      <h3>Chặn đọc ngầm (Privacy AppOps)</h3>
+      <div id="privacyGrid" class="grid"></div>
+    </section>
+
+    <!-- TAB 3: SCREEN TRANSLATOR -->
+    <section id="tab-translator" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 8px;">Instant Screen Translator (Vượt Blacklist XiaoAI)</h2>
+        <p class="muted">Đọc thẳng UI XML + ảnh màn hình qua ADB — dịch được cả Zalo, SystemUI, Cài đặt tiếng Trung.</p>
+        <div class="grid">
+          <div><label>Target Language</label><input id="trLang" value="Vietnamese" /></div>
+          <div><label>BYOK API Key (optional, OpenAI-compatible)</label><input id="trKey" type="password" placeholder="sk-... (để trống = chỉ bóc text local)" /></div>
+          <div><label>Base URL</label><input id="trUrl" value="https://api.openai.com/v1" /></div>
+          <div><label>Model</label><input id="trModel" value="gpt-4o-mini" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="captureTranslate()">📸 Capture & Translate Screen</button>
+          <span id="trMeta" class="muted"></span>
+        </div>
+      </div>
+      <div class="row" style="align-items:flex-start;">
+        <div id="screenStage" class="screen-stage" style="display:none;"></div>
+        <div style="flex:1; min-width:280px;">
+          <div class="card">
+            <h3 style="margin-top:0;">Extracted Text Blocks</h3>
+            <div id="trList" class="muted">Chưa chụp màn hình.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SELF-HEALING AGENT -->
+    <section id="tab-agent" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">Self-Healing Mobile AI Agent (0-Token Replay)</h2>
+        <p class="muted">Compile 1 lần bằng LLM (BYOK) → lưu thành Workflow JSON chạy lại 0 token. <b>Hard-block</b> tuyệt đối mọi app Bank & VNeID.</p>
+        <div class="grid">
+          <div><label>Goal (Tiếng Việt / English)</label><input id="agGoal" placeholder="Mở Cài đặt và quay về màn hình chính" /></div>
+          <div><label>BYOK API Key</label><input id="agKey" type="password" placeholder="sk-..." /></div>
+          <div><label>Base URL</label><input id="agUrl" value="https://api.openai.com/v1" /></div>
+          <div><label>Model</label><input id="agModel" value="gpt-4o-mini" /></div>
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="compileGoal()">🧠 Compile Goal -> Workflow</button>
+          <button class="secondary" onclick="loadWorkflows()">🔄 Reload Workflows</button>
+        </div>
+      </div>
+      <div id="workflowList" class="grid"></div>
+      <pre id="agentLog" style="display:none;"></pre>
+    </section>
+
+    <!-- TAB 5: DYNAMIC ISLAND AI -->
+    <section id="tab-island" class="panel">
+      <div class="card">
+        <h2 style="margin:0 0 6px;">Dynamic Island AI (Zero-Root · DisplayCutout Overlay)</h2>
+        <p class="muted">Đưa trợ lý AI lên viên thuốc bọc quanh camera đục lỗ trên điện thoại (không Root, không AccessibilityService). Hỗ trợ hỏi AI trực tiếp (BYOK), nhận trạng thái Agent/Dịch màn hình và thử nghiệm Live Update.</p>
+        <div class="row" style="margin-bottom:12px;">
+          <button class="primary" onclick="islandAction('install')">📲 Cài APK lên máy & Cấp quyền</button>
+          <button class="secondary" onclick="islandAction('show')">👁️ Hiện Island</button>
+          <button class="danger" onclick="islandAction('hide')">🙈 Ẩn Island</button>
+        </div>
+        <div class="grid">
+          <div><label>Tiêu đề trên Island</label><input id="islTitle" value="HyperPulse AI" /></div>
+          <div><label>Trạng thái</label>
+            <select id="islState">
+              <option value="done">done (Xanh lá)</option>
+              <option value="thinking">thinking (Vàng)</option>
+              <option value="running">running (Xanh dương)</option>
+              <option value="error">error (Đỏ)</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:10px;">
+          <label>Nội dung hiển thị</label>
+          <input id="islBody" value="Sẵn sàng nhận lệnh từ Dynamic Island!" />
+        </div>
+        <div class="row" style="margin-top:12px;">
+          <button class="primary" onclick="islandPush()">📡 Đẩy lên Dynamic Island ngay</button>
+        </div>
+      </div>
+      <pre id="islandLog" style="display:none;"></pre>
+    </section>
+  </main>
+
+  <script>
+    let lang = 'vi';
+    let lastReport = null;
+
+    function toggleLang() {
+      lang = lang === 'vi' ? 'en' : 'vi';
+      document.querySelectorAll('[data-vi]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+      });
+      if (lastReport) renderDoctor(lastReport);
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
+      if (name === 'controls') loadControls();
+      if (name === 'agent') loadWorkflows();
+    }
+
+    async function loadDoctor() {
+      const badge = document.getElementById('deviceBadge');
+      try {
+        const res = await fetch('/api/doctor');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'ADB error');
+        lastReport = data.report;
+        const dev = data.report.device;
+        badge.textContent = `📱 ${dev.market || dev.model} (${dev.os})`;
+        renderDoctor(data.report);
+      } catch (e) {
+        badge.textContent = '⚠️ No ADB Device';
+        document.getElementById('doctorGrid').innerHTML = `<div class="card RED">${e.message}</div>`;
+      }
+    }
+
+    function renderDoctor(r) {
+      const hbMin = r.fcm_heartbeat_ms ? (r.fcm_heartbeat_ms / 60000).toFixed(1) + ' min' : 'N/A';
+      document.getElementById('fcmSummary').innerHTML =
+        `FCM: <b>${r.fcm_connected ? 'Connected' : 'Disconnected'}</b> (${r.fcm_endpoint || '-'}) · Heartbeat: <b>${hbMin}</b> · Greezer: <b>${r.greezer_enabled ? 'ON' : 'OFF'}</b> · Cached Freezer: <code>${r.cached_apps_freezer}</code>`;
+
+      document.getElementById('doctorGrid').innerHTML = r.apps.map(a => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${a.label}</strong>
+            <span class="pill ${a.status}">${a.status} ${a.installed ? `(${a.score}/100)` : ''}</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin-bottom:8px;">${a.package}</div>
+          ${a.installed ? `
+            <div style="font-size:13px;">
+              Doze Whitelist: <b>${a.doze_whitelisted ? 'YES' : 'NO'}</b> · Bucket: <b>${a.standby_bucket_label}</b><br/>
+              AutoStart (10008): <b>${a.autostart_10008}</b> · BG (10021): <b>${a.bg_start_10021}</b><br/>
+              Greezer Freezes: <b>${a.greezer_recent_freezes}</b> ${a.greezer_last_reason ? `(${a.greezer_last_reason})` : ''}
+            </div>
+            ${a.issues.length ? `<ul style="margin:8px 0 10px 18px; padding:0; font-size:12px; color:#fca5a5;">${a.issues.map(i => `<li>${i}</li>`).join('')}</ul>` : '<div style="margin:8px 0; color:#86efac; font-size:12px;">All non-root checks healthy</div>'}
+            <button class="secondary" onclick="fixPackages(['${a.package}'])">⚡ Fix This App</button>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function fixPackages(pkgs) {
+      const res = await fetch('/api/doctor/fix', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ packages: pkgs, disable_cached_freezer: false, dry_run: false })
+      });
+      const data = await res.json();
+      alert(res.ok ? `Fixed ${pkgs.length} app(s). Snapshot saved.` : (data.detail || 'Error'));
+      loadDoctor();
+    }
+
+    async function fixAllRed() {
+      if (!lastReport) return;
+      const targets = lastReport.apps.filter(a => a.installed && a.status !== 'GREEN').map(a => a.package);
+      if (!targets.length) return alert('All installed target apps are already GREEN!');
+      await fixPackages(targets);
+    }
+
+    async function sendHeartbeat() {
+      const res = await fetch('/api/doctor/heartbeat', { method: 'POST' });
+      const data = await res.json();
+      alert(res.ok ? 'FCM Heartbeat sent!' : data.detail);
+    }
+
+    async function openAutostart() {
+      await fetch('/api/doctor/open-autostart', { method: 'POST' });
+    }
+
+    async function loadControls() {
+      const res = await fetch('/api/controls');
+      const data = await res.json();
+      if (!res.ok) return;
+      document.getElementById('knobsGrid').innerHTML = data.knobs.map(k => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${lang === 'vi' ? k.title_vi : k.title_en}</strong>
+            <span class="pill ${k.is_active ? 'YELLOW' : 'GREEN'}">${k.is_active ? 'ACTIVE' : 'OFF'}</span>
+          </div>
+          <p class="muted" style="font-size:12px;">${k.description_vi}</p>
+          <div class="muted" style="font-size:12px; margin-bottom:8px;"><code>${k.namespace}.${k.key} = ${k.current_value}</code></div>
+          <button class="${k.is_active ? 'danger' : 'secondary'}" onclick="toggleKnob('${k.id}', ${!k.is_active})">
+            ${k.is_active ? 'Disable' : 'Restore Default'}
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('privacyGrid').innerHTML = data.privacy_rules.map(r => `
+        <div class="card">
+          <div class="row" style="justify-content:space-between;">
+            <strong>${lang === 'vi' ? r.title_vi : r.title_en}</strong>
+            <span class="pill ${r.is_hardened ? 'GREEN' : 'RED'}">${r.current_mode}</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin:6px 0;"><code>${r.package} :: ${r.op}</code></div>
+          <button class="${r.is_hardened ? 'secondary' : 'primary'}" onclick="togglePrivacy('${r.id}', ${!r.is_hardened})">
+            ${r.is_hardened ? 'Restore allow' : 'Block (ignore)'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function toggleKnob(knob_id, enable) {
+      await fetch('/api/controls/knob', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ knob_id, enable })
+      });
+      loadControls();
+    }
+
+    async function togglePrivacy(rule_id, harden) {
+      await fetch('/api/controls/privacy', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ rule_id, harden })
+      });
+      loadControls();
+    }
+
+    async function captureTranslate() {
+      document.getElementById('trMeta').textContent = 'Capturing & extracting...';
+      const res = await fetch('/api/translate', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          target_lang: document.getElementById('trLang').value,
+          api_key: document.getElementById('trKey').value || null,
+          base_url: document.getElementById('trUrl').value || null,
+          model: document.getElementById('trModel').value || null,
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) return alert(d.detail || 'Translate failed');
+      document.getElementById('trMeta').textContent = `App: ${d.foreground_package} · ${d.blocks.length} blocks · LLM: ${d.translation_used_llm}`;
+      const stage = document.getElementById('screenStage');
+      stage.style.display = 'inline-block';
+      stage.innerHTML = `<img src="data:image/png;base64,${d.image_base64}" />` +
+        d.blocks.map(b => {
+          const left = (b.x1 / d.width * 100).toFixed(2);
+          const top = (b.y1 / d.height * 100).toFixed(2);
+          const width = ((b.x2 - b.x1) / d.width * 100).toFixed(2);
+          return `<div class="ov-box" style="left:${left}%;top:${top}%;max-width:${width}%;" title="${b.text}">${b.translated || b.text}</div>`;
+        }).join('');
+      document.getElementById('trList').innerHTML = d.blocks.map(b =>
+        `<div style="border-bottom:1px solid var(--border); padding:4px 0; font-size:13px;"><b>${b.translated || b.text}</b> <span class="muted">(${b.text})</span></div>`
+      ).join('') || 'No text found.';
+    }
+
+    async function loadWorkflows() {
+      const res = await fetch('/api/agent/workflows');
+      const d = await res.json();
+      window._workflows = d.workflows || [];
+      document.getElementById('workflowList').innerHTML = window._workflows.map((w, idx) => `
+        <div class="card">
+          <strong>${w.name}</strong>
+          <p class="muted" style="font-size:12px;">${w.goal}</p>
+          <div class="muted" style="font-size:12px; margin-bottom:8px;">Steps: ${w.steps.length} · Replay cost: 0 tokens</div>
+          <div class="row">
+            <button class="primary" onclick="replayIdx(${idx}, false)">▶ Replay (0 Token)</button>
+            <button class="secondary" onclick="replayIdx(${idx}, true)">Dry Run</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function replayIdx(idx, dry_run) {
+      const wf = window._workflows[idx];
+      const res = await fetch('/api/agent/replay', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ ...wf, dry_run })
+      });
+      const d = await res.json();
+      const log = document.getElementById('agentLog');
+      log.style.display = 'block';
+      log.textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function compileGoal() {
+      const res = await fetch('/api/agent/compile', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          goal: document.getElementById('agGoal').value,
+          api_key: document.getElementById('agKey').value || null,
+          base_url: document.getElementById('agUrl').value || null,
+          model: document.getElementById('agModel').value || null,
+          save: true
+        })
+      });
+      const d = await res.json();
+      const log = document.getElementById('agentLog');
+      log.style.display = 'block';
+      log.textContent = JSON.stringify(d, null, 2);
+      if (res.ok) loadWorkflows();
+    }
+
+    async function islandAction(act) {
+      const res = await fetch('/api/island/' + act, { method: 'POST' });
+      const d = await res.json();
+      const log = document.getElementById('islandLog');
+      log.style.display = 'block';
+      log.textContent = JSON.stringify(d, null, 2);
+    }
+
+    async function islandPush() {
+      const res = await fetch('/api/island/push', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          title: document.getElementById('islTitle').value,
+          body: document.getElementById('islBody').value,
+          state: document.getElementById('islState').value,
+          expand: true
+        })
+      });
+      const d = await res.json();
+      const log = document.getElementById('islandLog');
+      log.style.display = 'block';
+      log.textContent = JSON.stringify(d, null, 2);
+    }
+
+    loadDoctor();
+  </script>
+</body>
+</html>

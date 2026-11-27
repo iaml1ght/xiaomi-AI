@@ -1,0 +1,22 @@
+{
+  "name": "open_hyperos_autostart_settings",
+  "goal": "Open Android Settings and return home safely using 0 LLM tokens",
+  "steps": [
+    {
+      "action": "launch",
+      "value": "com.android.settings",
+      "description": "Launch Settings app"
+    },
+    {
+      "action": "wait",
+      "value": "1.0",
+      "description": "Wait for Settings UI"
+    },
+    {
+      "action": "keyevent",
+      "value": "3",
+      "description": "Press HOME to return safely"
+    }
+  ],
+  "created_at": 1795787400
+}
